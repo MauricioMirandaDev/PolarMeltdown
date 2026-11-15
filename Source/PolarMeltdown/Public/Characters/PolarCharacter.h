@@ -21,22 +21,21 @@ public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
-	// Friend class to help with input bindings
-	friend class APolarPlayerController;
-
-	// Functions for gameplay
-	UFUNCTION(BlueprintImplementableEvent)
-	void MoveCharacter(); 
-
-	// Getter function for Arrows
+	// Getter function for DirectionalArrows
 	ADirectionalArrows* GetDirectionalArrows(); 
 
 	// Setter function for ControllerRef
 	void SetPlayerController(APolarPlayerController* NewController);
 
-	FVector StartLocation;
+	// Getter and setter functions for StartLocation
+	FVector GetStartLocation();
 
-	FVector EndLocation;
+	void SetStartLocation(FVector NewStartLocation);
+
+	// Getter and setter funtions for EndLocation
+	FVector GetEndLocation();
+
+	void SetEndLocation(FVector NewEndLocation);
 
 protected:
 	// Called when the game starts or when spawned
@@ -50,16 +49,15 @@ private:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
 	class UCameraComponent* Camera;
 
-	// Components, functions, and variables for gameplay
+	// Components and variables for gameplay
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
 	TSubclassOf<ADirectionalArrows> ArrowClass;
 
-	UPROPERTY(BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
-	bool bIsPlayerTurn;
-
-	ADirectionalArrows* Arrows; 
-
-	class APolarGameModeBase* GameModeRef; 
+	ADirectionalArrows* DirectionalArrows; 
 
 	APolarPlayerController* ControllerRef;
+
+	FVector StartLocation;
+
+	FVector EndLocation;
 };

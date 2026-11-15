@@ -21,20 +21,6 @@ ATile::ATile()
 	bIsEmpty = false;
 }
 
-// Called when the game starts or when spawned
-void ATile::BeginPlay()
-{
-	Super::BeginPlay();
-
-	SetActorTickEnabled(false);
-}
-
-// Called every frame
-void ATile::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
-}
-
 // Getter function to access TileCoordinates
 FTileCoordinates ATile::GetTileCoordinates()
 {
@@ -58,6 +44,20 @@ bool ATile::GetIsEmtpy()
 void ATile::SetIsEmtpy(bool bEmpty)
 {
 	bEmpty = bIsEmpty; 
+}
+
+// Called when the game starts or when spawned
+void ATile::BeginPlay()
+{
+	Super::BeginPlay();
+
+	SetActorTickEnabled(false);
+}
+
+// Called every frame
+void ATile::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
 }
 
 // Sets a tile so that it is no longer walkable

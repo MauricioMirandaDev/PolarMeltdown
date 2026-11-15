@@ -78,5 +78,7 @@ private:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Gameplay", meta = (AllowPrivateAccess = "true"))
 	bool bHasDiagonalAbility;
 
+	bool IsDestinationValid();
+
 	class APolarGameModeBase* GameModeRef;
 };

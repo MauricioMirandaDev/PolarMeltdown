@@ -45,16 +45,15 @@ void ADirectionalArrows::BeginPlay()
 
 	SetActorTickEnabled(false);
 
-	// Add arrows to their respective arrays
-	PerpendicularArrows.Add(ForwardArrow);
-	PerpendicularArrows.Add(BackwardArrow);
-	PerpendicularArrows.Add(LeftArrow);
-	PerpendicularArrows.Add(RightArrow);
-
-	DiagonalArrows.Add(ForwardLeftArrow);
-	DiagonalArrows.Add(ForwardRightArrow);
-	DiagonalArrows.Add(BackwardLeftArrow);
-	DiagonalArrows.Add(BackwardRightArrow);
+	// Add all arrow meshes to the arrow array
+	Arrows.Add(BackwardLeftArrow);
+	Arrows.Add(LeftArrow);
+	Arrows.Add(ForwardLeftArrow);
+	Arrows.Add(BackwardArrow);
+	Arrows.Add(ForwardArrow);
+	Arrows.Add(BackwardRightArrow);
+	Arrows.Add(RightArrow);
+	Arrows.Add(ForwardRightArrow);
 }
 
 // Called every frame
@@ -94,18 +93,11 @@ void ADirectionalArrows::SetSingleArrowVisible(bool bShowArrow, EArrowDirection 
 	}
 }
 
-// Show or hide perpendicular arrows
-void ADirectionalArrows::SetPerpendicularArrowsVisible(bool bShowPerpArrows)
+// Show or hide all arrows
+void ADirectionalArrows::SetAllArrowsVisible(bool bShowAllArrows)
 {
-	for (UStaticMeshComponent* Arrow : PerpendicularArrows)
-		Arrow->SetHiddenInGame(!bShowPerpArrows);
-}
-
-// Show or hide diagonal arrows
-void ADirectionalArrows::SetDiagonalArrowsVisible(bool bShowDiagArrows)
-{
-	for (UStaticMeshComponent* Arrow : DiagonalArrows)
-		Arrow->SetHiddenInGame(!bShowDiagArrows);
+	for (UStaticMeshComponent* Arrow : Arrows)
+		Arrow->SetHiddenInGame(!bShowAllArrows);
 }
 
 // Show the desired direction the player wants to move in
@@ -160,9 +152,6 @@ void ADirectionalArrows::SetDirection(UStaticMeshComponent* Arrow)
 // Reset the scale of all arrows
 void ADirectionalArrows::ResetDirection()
 {
-	for (UStaticMeshComponent* Arrow : PerpendicularArrows)
-		Arrow->SetRelativeScale3D(FVector(0.1f));
-
-	for (UStaticMeshComponent* Arrow : DiagonalArrows)
+	for (UStaticMeshComponent* Arrow : Arrows)
 		Arrow->SetRelativeScale3D(FVector(0.1f));
 }

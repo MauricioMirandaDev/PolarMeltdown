@@ -35,29 +35,25 @@ public:
 	// Calls BeginPlay() on actors
 	virtual void StartPlay() override;
 
-	// Events and functions for gameplay
+	// Events and function for gameplay
+	UFUNCTION(BlueprintImplementableEvent)
+	void CreatePlayerTwo(); 
+
+	UFUNCTION(BlueprintImplementableEvent)
+	void CreatePlayerThree();
+
+	UFUNCTION(BlueprintImplementableEvent)
+	void CreatePlayerFour();
+
 	UFUNCTION(BlueprintImplementableEvent)
 	void MovePlayer();
 
-	UFUNCTION(BlueprintCallable)
-	void PreparePlayerMove();
-
-	UFUNCTION(BlueprintCallable)
-	void EndPlayerMove();
-
-	UFUNCTION(BlueprintCallable)
-	void LerpCharacterLocation(float Alpha);
-
-	void StartPlayerTurn();
-
-	void EndPlayerTurn();
-
-	bool CanMoveToTile();
+	ATile* TileTrace(FVector TraceStart, FVector TraceEnd);
 
 protected:
 
 private:
-	// Components, functions, and variables for gameplay
+	// Components, functions, data structures, and variables for gameplay
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
 	TSubclassOf<ATile> TileClass;
 
@@ -69,11 +65,23 @@ private:
 
 	void InitializeGrid();
 
+	UFUNCTION(BlueprintCallable)
 	void InitializePlayer(APolarPlayerController* PlayerController, FVector SpawnLocation, FRotator SpawnRotation);
 
-	void IterateThroughTileNeighbors(int32 Column, int32 Row);
+	void IterateThroughTileNeighbors(int32 XCoord, int32 YCoord);
 
-	ATile* TileTrace(FVector TraceStart, FVector TraceEnd);
+	void StartPlayerTurn();
+
+	void EndPlayerTurn();
+
+	UFUNCTION(BlueprintCallable)
+	void PreparePlayerMove();
+
+	UFUNCTION(BlueprintCallable)
+	void LerpCharacterLocation(float Alpha);
+
+	UFUNCTION(BlueprintCallable)
+	void FinishPlayerMove();
 
 	TArray<FTileRow> GridColumns;
 
@@ -82,11 +90,22 @@ private:
 	ATile* TileToRemove;
 
 	// Player controller references
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Players", meta = (AllowPrivateAccess = "true"))
+	UPROPERTY(BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
 	APolarPlayerController* PlayerOne;
 		
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Players", meta = (AllowPrivateAccess = "true"))
+	UPROPERTY(BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
 	APolarPlayerController* PlayerTwo;
 
+	UPROPERTY(BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	APolarPlayerController* PlayerThree;
+
+	UPROPERTY(BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	APolarPlayerController* PlayerFour;
+
 	APolarPlayerController* CurrentPlayer;
+
+	APolarCharacter* CurrentCharacter; 
+
+	// Helper functions
+	void PrintOutGridCoordinates();
 };

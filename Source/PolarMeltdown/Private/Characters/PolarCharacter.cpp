@@ -2,11 +2,7 @@
 #include "Characters/PolarCharacter.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/SpringArmComponent.h"
-#include "Kismet/GameplayStatics.h"
-#include "Kismet/KismetSystemLibrary.h"
-#include "PolarMeltdown/Public/PolarGameModeBase.h"
 #include "PolarMeltdown/Public/Actors/DirectionalArrows.h"
-#include "PolarMeltdown/Public/Actors/Tile.h"
 #include "PolarMeltdown/Public/Controllers/PolarPlayerController.h"
 
 // Sets default values
@@ -23,9 +19,8 @@ APolarCharacter::APolarCharacter()
 	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
 	Camera->SetupAttachment(SpringArm);
 
-	bIsPlayerTurn = true;
-	Arrows = nullptr; 
-	GameModeRef = nullptr; 
+	DirectionalArrows = nullptr; 
+	ControllerRef = nullptr;
 	StartLocation = FVector(0.0f);
 	EndLocation = FVector(0.0f);
 }
@@ -33,13 +28,37 @@ APolarCharacter::APolarCharacter()
 // Getter function to access Arrows
 ADirectionalArrows* APolarCharacter::GetDirectionalArrows()
 {
-	return Arrows;
+	return DirectionalArrows;
 }
 
 // Setter function to set ControllerRef
 void APolarCharacter::SetPlayerController(APolarPlayerController* NewController)
 {
 	ControllerRef = NewController;
+}
+
+// Getter function for StartLocation
+FVector APolarCharacter::GetStartLocation()
+{
+	return StartLocation;
+}
+
+// Setter function for StartLocation
+void APolarCharacter::SetStartLocation(FVector NewStartLocation)
+{
+	StartLocation = NewStartLocation;
+}
+
+// Getter function for EndLocation
+FVector APolarCharacter::GetEndLocation()
+{
+	return EndLocation;
+}
+
+// Setter function for EndLocation
+void APolarCharacter::SetEndLocation(FVector NewEndLocation)
+{
+	EndLocation = NewEndLocation;
 }
 
 // Called when the game starts or when spawned
@@ -57,17 +76,11 @@ void APolarCharacter::BeginPlay()
 		SpawnParameters.Instigator = GetInstigator();
 		SpawnParameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
-		Arrows = GetWorld()->SpawnActor<ADirectionalArrows>(ArrowClass, GetActorLocation(), GetActorRotation(), SpawnParameters);
-		Arrows->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
-		Arrows->SetOwner(this);
-		Arrows->SetPerpendicularArrowsVisible(false);
-		Arrows->SetDiagonalArrowsVisible(false);
+		DirectionalArrows = GetWorld()->SpawnActor<ADirectionalArrows>(ArrowClass, GetActorLocation(), GetActorRotation(), SpawnParameters);
+		DirectionalArrows->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
+		DirectionalArrows->SetOwner(this);
+		DirectionalArrows->SetAllArrowsVisible(false);
 	}
-
-	// Get a reference to the game mode
-	GameModeRef = Cast<APolarGameModeBase>(UGameplayStatics::GetGameMode(GetWorld()));
-	if (GameModeRef == nullptr)
-		return;
 }
 
 // Called every frame

@@ -5,6 +5,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "PolarMeltdown/Public/PolarGameModeBase.h"
 #include "PolarMeltdown/Public/Actors/DirectionalArrows.h"
+#include "PolarMeltdown/Public/Actors/Tile.h"
 #include "PolarMeltdown/Public/Characters/PolarCharacter.h"
 
 // Sets default values
@@ -21,17 +22,6 @@ APolarPlayerController::APolarPlayerController()
 	bLerpActive = false;
 	bHasDiagonalAbility = true;
 	GameModeRef = nullptr;
-}
-
-// Called when the game starts
-void APolarPlayerController::BeginPlay()
-{
-	Super::BeginPlay();
-
-	// Get a reference to the game mode
-	GameModeRef = Cast<APolarGameModeBase>(UGameplayStatics::GetGameMode(GetWorld()));
-	if (GameModeRef == nullptr)
-		return;
 }
 
 void APolarPlayerController::SetDebugTextColor(FColor Color)
@@ -87,6 +77,17 @@ void APolarPlayerController::SetHasDiagonalAbility(bool bNewHasAbility)
 	bHasDiagonalAbility = bNewHasAbility;
 }
 
+// Called when the game starts
+void APolarPlayerController::BeginPlay()
+{
+	Super::BeginPlay();
+
+	// Get a reference to the game mode
+	GameModeRef = Cast<APolarGameModeBase>(UGameplayStatics::GetGameMode(GetWorld()));
+	if (GameModeRef == nullptr)
+		return;
+}
+
 // Called to bind functionality to input
 void APolarPlayerController::SetupInputComponent()
 {
@@ -112,9 +113,9 @@ void APolarPlayerController::SetupInputComponent()
 // Move the character once the player has selected a direction
 void APolarPlayerController::CallMove()
 {
-	if (!bLerpActive && bCanMove && OwningCharacter->EndLocation.Size() != 0.0f && GameModeRef->CanMoveToTile())
+	if (!bLerpActive && OwningCharacter->GetEndLocation().Size() != 0.0f && IsDestinationValid())
 	{
-		FVector Direction = OwningCharacter->EndLocation - OwningCharacter->StartLocation;
+		FVector Direction = OwningCharacter->GetEndLocation() - OwningCharacter->GetStartLocation();
 		Direction.Normalize();
 
 		GameModeRef->MovePlayer();
@@ -126,7 +127,7 @@ void APolarPlayerController::CallSelectDirection(const FInputActionValue& Value)
 {
 	const FVector2D MovementValue = Value.Get<FVector2D>();
 
-	if (!bLerpActive && bCanMove)
+	if (!bLerpActive)
 	{
 		float XDirection = FMath::RoundToFloat(MovementValue.Y);
 		float YDirection = FMath::RoundToFloat(MovementValue.X);
@@ -134,28 +135,39 @@ void APolarPlayerController::CallSelectDirection(const FInputActionValue& Value)
 		FVector Direction = FVector(XDirection, YDirection, 0.0f);
 		Direction.Normalize();
 
-		OwningCharacter->StartLocation = OwningCharacter->GetActorLocation();
-		OwningCharacter->EndLocation = OwningCharacter->StartLocation;
+		OwningCharacter->SetStartLocation(OwningCharacter->GetActorLocation());
+		OwningCharacter->SetEndLocation(OwningCharacter->GetStartLocation());
 
 		// Set end location based on direction
 		if (Direction.X < 0.0f)
-			OwningCharacter->EndLocation.X -= 100.0f;
+			OwningCharacter->SetEndLocation(OwningCharacter->GetEndLocation() - FVector(100.0f, 0.0f, 0.0f));
 		else if (Direction.X > 0.0f)
-			OwningCharacter->EndLocation.X += 100.0f;
+			OwningCharacter->SetEndLocation(OwningCharacter->GetEndLocation() + FVector(100.0f, 0.0f, 0.0f));
 
 		if (Direction.Y < 0.0f)
-			OwningCharacter->EndLocation.Y -= 100.0f;
+			OwningCharacter->SetEndLocation(OwningCharacter->GetEndLocation() - FVector(0.0f, 100.0f, 0.0f));
 		else if (Direction.Y > 0.0f)
-			OwningCharacter->EndLocation.Y += 100.0f;
+			OwningCharacter->SetEndLocation(OwningCharacter->GetEndLocation() + FVector(0.0f, 100.0f, 0.0f));
 
-		OwningCharacter->Arrows->ShowDesiredDirection(Direction);
+		OwningCharacter->GetDirectionalArrows()->ShowDesiredDirection(Direction);
 	}
 }
 
 // Stop selecting a direction
 void APolarPlayerController::StopShowingDirection()
 {
-	OwningCharacter->Arrows->ResetDirection();
+	OwningCharacter->GetDirectionalArrows()->ResetDirection();
+}
+
+// Check if there is a valid tile to move to in the player's desired direction
+bool APolarPlayerController::IsDestinationValid()
+{
+	ATile* DestinationTile = GameModeRef->TileTrace(OwningCharacter->GetEndLocation(), OwningCharacter->GetEndLocation() - FVector(0.0f, 0.0f, 500.0f));
+
+	if (DestinationTile)
+		return !DestinationTile->GetIsEmtpy();
+	else
+		return false;
 }
 
 

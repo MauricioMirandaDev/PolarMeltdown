@@ -35,11 +35,11 @@ public:
 	// Functions for gameplay
 	void SetSingleArrowVisible(bool bShowArrow, EArrowDirection ArrowDirection);
 
-	void SetPerpendicularArrowsVisible(bool bShowPerpArrows);
-
-	void SetDiagonalArrowsVisible(bool bShowDiagArrows);
+	void SetAllArrowsVisible(bool bShowAllArrows);
 
 	void ShowDesiredDirection(FVector Direction);
+
+	void SetDirection(UStaticMeshComponent* Arrow);
 
 	void ResetDirection();
 
@@ -76,12 +76,6 @@ private:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
 	UStaticMeshComponent* BackwardRightArrow;
 
-	// Components and functions for gameplay
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arrows", meta = (AllowPrivateAccess = "true"))
-	TArray<UStaticMeshComponent*> PerpendicularArrows;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arrows", meta = (AllowPrivateAccess = "true"))
-	TArray<UStaticMeshComponent*> DiagonalArrows;
-
-	void SetDirection(UStaticMeshComponent* Arrow);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Components", meta = (AllowPrivateAccess = "true"))
+	TArray<UStaticMeshComponent*> Arrows;
 };
