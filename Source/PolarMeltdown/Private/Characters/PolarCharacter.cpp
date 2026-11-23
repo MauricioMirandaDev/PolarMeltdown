@@ -80,6 +80,7 @@ void APolarCharacter::BeginPlay()
 		DirectionalArrows->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
 		DirectionalArrows->SetOwner(this);
 		DirectionalArrows->SetAllArrowsVisible(false);
+		DirectionalArrows->SetActorRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
 	}
 }
 

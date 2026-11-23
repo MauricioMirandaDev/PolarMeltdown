@@ -129,8 +129,8 @@ void APolarPlayerController::CallSelectDirection(const FInputActionValue& Value)
 
 	if (!bLerpActive)
 	{
-		float XDirection = FMath::RoundToFloat(MovementValue.Y);
-		float YDirection = FMath::RoundToFloat(MovementValue.X);
+		float XDirection = FMath::RoundToFloat(MovementValue.X);
+		float YDirection = FMath::RoundToFloat(MovementValue.Y);
 
 		FVector Direction = FVector(XDirection, YDirection, 0.0f);
 		Direction.Normalize();
@@ -145,9 +145,9 @@ void APolarPlayerController::CallSelectDirection(const FInputActionValue& Value)
 			OwningCharacter->SetEndLocation(OwningCharacter->GetEndLocation() + FVector(100.0f, 0.0f, 0.0f));
 
 		if (Direction.Y < 0.0f)
-			OwningCharacter->SetEndLocation(OwningCharacter->GetEndLocation() - FVector(0.0f, 100.0f, 0.0f));
-		else if (Direction.Y > 0.0f)
 			OwningCharacter->SetEndLocation(OwningCharacter->GetEndLocation() + FVector(0.0f, 100.0f, 0.0f));
+		else if (Direction.Y > 0.0f)
+			OwningCharacter->SetEndLocation(OwningCharacter->GetEndLocation() - FVector(0.0f, 100.0f, 0.0f));
 
 		OwningCharacter->GetDirectionalArrows()->ShowDesiredDirection(Direction);
 	}
@@ -165,7 +165,7 @@ bool APolarPlayerController::IsDestinationValid()
 	ATile* DestinationTile = GameModeRef->TileTrace(OwningCharacter->GetEndLocation(), OwningCharacter->GetEndLocation() - FVector(0.0f, 0.0f, 500.0f));
 
 	if (DestinationTile)
-		return !DestinationTile->GetIsEmtpy();
+		return !DestinationTile->GetIsEmtpy() && !DestinationTile->GetIsOccupied();
 	else
 		return false;
 }

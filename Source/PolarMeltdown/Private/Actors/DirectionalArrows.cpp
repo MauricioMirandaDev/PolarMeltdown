@@ -112,25 +112,25 @@ void ADirectionalArrows::ShowDesiredDirection(FVector Direction)
 		ResetDirection();
 
 		if (FVector::DotProduct(GetActorRightVector(), Direction) >= 0.0f)
-			SetDirection(ForwardRightArrow);
-		else
 			SetDirection(ForwardLeftArrow);
+		else
+			SetDirection(ForwardRightArrow);
 		break;
 	case 90:
 		ResetDirection();
 
 		if (FVector::DotProduct(GetActorRightVector(), Direction) >= 0.0f)
-			SetDirection(RightArrow);
-		else
 			SetDirection(LeftArrow);
+		else
+			SetDirection(RightArrow);
 		break;
 	case 135:
 		ResetDirection();
 
 		if (FVector::DotProduct(GetActorRightVector(), Direction) >= 0.0f)
-			SetDirection(BackwardRightArrow);
-		else
 			SetDirection(BackwardLeftArrow);
+		else
+			SetDirection(BackwardRightArrow);
 		break;
 	case 180:
 		ResetDirection();

@@ -19,6 +19,7 @@ ATile::ATile()
 
 	TileCoordinates = FTileCoordinates(0, 0);
 	bIsEmpty = false;
+	bIsOccupied = false;
 }
 
 // Getter function to access TileCoordinates
@@ -44,6 +45,18 @@ bool ATile::GetIsEmtpy()
 void ATile::SetIsEmtpy(bool bEmpty)
 {
 	bEmpty = bIsEmpty; 
+}
+
+// Getter function to access bIsOccupied
+bool ATile::GetIsOccupied()
+{
+	return bIsOccupied;
+}
+
+// Setter function to assign value to bIsOccupied
+void ATile::SetIsOccupied(bool bOccupied)
+{
+	bIsOccupied = bOccupied;
 }
 
 // Called when the game starts or when spawned

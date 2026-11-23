@@ -93,6 +93,7 @@ void APolarGameModeBase::InitializeGrid()
 						{
 							PlayerOne->SetDebugTextColor(FColor::Red);
 							InitializePlayer(PlayerOne, NewTile->GetActorLocation() + FVector(0.0f, 0.0f, 100.0f), FRotator(0.0f, 90.0f, 0.0f));
+							NewTile->SetIsOccupied(true);
 						}
 
 						NewRow.GridRows.Add(NewTile);
@@ -106,7 +107,8 @@ void APolarGameModeBase::InitializeGrid()
 						if (PlayerTwo)
 						{
 							PlayerTwo->SetDebugTextColor(FColor::Blue);
-							InitializePlayer(PlayerTwo, NewTile->GetActorLocation() + FVector(0.0f, 0.0f, 100.0f), FRotator(0.0f, -90.0f, 0.0f));
+							InitializePlayer(PlayerTwo, NewTile->GetActorLocation() + FVector(0.0f, 0.0f, 100.0f), FRotator(0.0f, 90.0f, 0.0f));
+							NewTile->SetIsOccupied(true);
 						}
 
 						NewRow.GridRows.Add(NewTile);
@@ -121,6 +123,7 @@ void APolarGameModeBase::InitializeGrid()
 						{
 							PlayerThree->SetDebugTextColor(FColor::Green);
 							InitializePlayer(PlayerThree, NewTile->GetActorLocation() + FVector(0.0f, 0.0f, 100.0f), FRotator(0.0f, 90.0f, 0.0f));
+							NewTile->SetIsOccupied(true);
 						}
 
 						NewRow.GridRows.Add(NewTile);
@@ -134,7 +137,8 @@ void APolarGameModeBase::InitializeGrid()
 						if (PlayerFour)
 						{
 							PlayerFour->SetDebugTextColor(FColor::Yellow);
-							InitializePlayer(PlayerFour, NewTile->GetActorLocation() + FVector(0.0f, 0.0f, 100.0f), FRotator(0.0f, -90.0f, 0.0f));
+							InitializePlayer(PlayerFour, NewTile->GetActorLocation() + FVector(0.0f, 0.0f, 100.0f), FRotator(0.0f, 90.0f, 0.0f));
+							NewTile->SetIsOccupied(true);
 						}
 
 						NewRow.GridRows.Add(NewTile);
@@ -153,14 +157,14 @@ void APolarGameModeBase::InitializeGrid()
 				}
 
 				// Spawn the next tile 1 meter in front, starting a new row
-				SpawnLocation.X -= 100.0f;
+				SpawnLocation.Y += 100.0f;
 			}
 
 			// Start a new column 1 meter to the right
 			GridColumns.Add(NewRow);
 
-			SpawnLocation.Y += 100.0f;
-			SpawnLocation.X = 0.0f;
+			SpawnLocation.X += 100.0f;
+			SpawnLocation.Y = 0.0f;
 		}
 	}
 }
@@ -196,33 +200,30 @@ void APolarGameModeBase::IterateThroughTileNeighbors(int32 XCoord, int32 YCoord)
 		{
 
 			// Don't examine the tile the player is currently standing on
-			if (!(x == XCoord && y == YCoord))
-			{
+			if (!(x == XCoord && y == YCoord) && !GridColumns[x].GridRows[y]->GetIsEmtpy() && !GridColumns[x].GridRows[y]->GetIsOccupied())
+			{				
 				switch (x - XCoord)
 				{
 				case -1:
 					switch (y - YCoord)
 					{
 					case -1:
-						if (!GridColumns[x].GridRows[y]->GetIsEmtpy() && CurrentPlayer->GetHasDiagonalAbility())
+						if (CurrentPlayer->GetHasDiagonalAbility())
 						{
 							CurrentCharacter->GetDirectionalArrows()->SetSingleArrowVisible(true, EArrowDirection::ARROW_BackwardLeft);
 							NumOfOpenTiles++;
 						}
 						break;
 					case 1:
-						if (!GridColumns[x].GridRows[y]->GetIsEmtpy() && CurrentPlayer->GetHasDiagonalAbility())
+						if (CurrentPlayer->GetHasDiagonalAbility())
 						{
-							CurrentCharacter->GetDirectionalArrows()->SetSingleArrowVisible(true, EArrowDirection::ARROW_ForwardLeft);
+							CurrentCharacter->GetDirectionalArrows()->SetSingleArrowVisible(true, EArrowDirection::ARROW_BackwardRight);
 							NumOfOpenTiles++;
 						}
 						break;
 					default:
-						if (!GridColumns[x].GridRows[y]->GetIsEmtpy())
-						{
-							CurrentCharacter->GetDirectionalArrows()->SetSingleArrowVisible(true, EArrowDirection::ARROW_Left);
-							NumOfOpenTiles++;
-						}
+						CurrentCharacter->GetDirectionalArrows()->SetSingleArrowVisible(true, EArrowDirection::ARROW_Backward);
+						NumOfOpenTiles++;
 						break;
 					}
 					break;
@@ -230,25 +231,22 @@ void APolarGameModeBase::IterateThroughTileNeighbors(int32 XCoord, int32 YCoord)
 					switch (y - YCoord)
 					{
 					case -1:
-						if (!GridColumns[x].GridRows[y]->GetIsEmtpy() && CurrentPlayer->GetHasDiagonalAbility())
+						if (CurrentPlayer->GetHasDiagonalAbility())
 						{
-							CurrentCharacter->GetDirectionalArrows()->SetSingleArrowVisible(true, EArrowDirection::ARROW_BackwardRight);
+							CurrentCharacter->GetDirectionalArrows()->SetSingleArrowVisible(true, EArrowDirection::ARROW_ForwardLeft);
 							NumOfOpenTiles++;
 						}
 						break;
 					case 1:
-						if (!GridColumns[x].GridRows[y]->GetIsEmtpy() && CurrentPlayer->GetHasDiagonalAbility())
+						if (CurrentPlayer->GetHasDiagonalAbility())
 						{
 							CurrentCharacter->GetDirectionalArrows()->SetSingleArrowVisible(true, EArrowDirection::ARROW_ForwardRight);
 							NumOfOpenTiles++;
 						}
 						break;
 					default:
-						if (!GridColumns[x].GridRows[y]->GetIsEmtpy())
-						{
-							CurrentCharacter->GetDirectionalArrows()->SetSingleArrowVisible(true, EArrowDirection::ARROW_Right);
-							NumOfOpenTiles++;
-						}
+						CurrentCharacter->GetDirectionalArrows()->SetSingleArrowVisible(true, EArrowDirection::ARROW_Forward);
+						NumOfOpenTiles++;
 						break;
 					}
 					break;
@@ -256,18 +254,12 @@ void APolarGameModeBase::IterateThroughTileNeighbors(int32 XCoord, int32 YCoord)
 					switch (y - YCoord)
 					{
 					case -1:
-						if (!GridColumns[x].GridRows[y]->GetIsEmtpy())
-						{
-							CurrentCharacter->GetDirectionalArrows()->SetSingleArrowVisible(true, EArrowDirection::ARROW_Backward);
-							NumOfOpenTiles++;
-						}
+						CurrentCharacter->GetDirectionalArrows()->SetSingleArrowVisible(true, EArrowDirection::ARROW_Left);
+						NumOfOpenTiles++;
 						break;
 					case 1:
-						if (!GridColumns[x].GridRows[y]->GetIsEmtpy())
-						{
-							CurrentCharacter->GetDirectionalArrows()->SetSingleArrowVisible(true, EArrowDirection::ARROW_Forward);
-							NumOfOpenTiles++;
-						}
+						CurrentCharacter->GetDirectionalArrows()->SetSingleArrowVisible(true, EArrowDirection::ARROW_Right);
+						NumOfOpenTiles++;
 						break;
 					default:
 						break;
@@ -311,8 +303,6 @@ void APolarGameModeBase::PreparePlayerMove()
 	CurrentPlayer->SetLerpActive(true);
 	CurrentCharacter->GetDirectionalArrows()->SetAllArrowsVisible(false);
 
-	TileToRemove = TileTrace(CurrentCharacter->GetActorLocation(), CurrentCharacter->GetActorLocation() - FVector(0.0f, 0.0f, 500.0f));
-
 	FVector MovementDirection = CurrentCharacter->GetEndLocation() - CurrentCharacter->GetStartLocation();
 	MovementDirection.Normalize();
 
@@ -337,7 +327,14 @@ void APolarGameModeBase::FinishPlayerMove()
 	CurrentCharacter->GetDirectionalArrows()->SetActorRotation(FRotator::ZeroRotator);
 
 	if (TileToRemove)
+	{
+		GridColumns[TileToRemove->GetTileCoordinates().XCoordinate].GridRows[TileToRemove->GetTileCoordinates().YCoordinate]->SetIsOccupied(false);
 		GridColumns[TileToRemove->GetTileCoordinates().XCoordinate].GridRows[TileToRemove->GetTileCoordinates().YCoordinate]->DestroyTile();
+
+		ATile* NextTile = TileTrace(CurrentCharacter->GetActorLocation(), CurrentCharacter->GetActorLocation() - FVector(0.0f, 0.0f, 500.0f));
+		if (NextTile)
+			NextTile->SetIsOccupied(true);
+	}
 
 	StartPlayerTurn();
 }

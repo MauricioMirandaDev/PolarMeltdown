@@ -49,6 +49,11 @@ public:
 
 	void SetIsEmtpy(bool bEmpty);
 
+	// Getter and setter functions for bIsOccupied
+	bool GetIsOccupied();
+
+	void SetIsOccupied(bool bOccupied);
+
 	// Functions for gameplay
 	void DestroyTile();
 
@@ -70,4 +75,7 @@ private:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Gameplay", meta = (AllowPrivateAccess = "true"))
 	bool bIsEmpty; 
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Gameplay", meta = (AllowPrivateAccess = "true"))
+	bool bIsOccupied;
 };
