@@ -11,15 +11,19 @@
 // Sets default values
 APolarPlayerController::APolarPlayerController()
 {
-	InputMappingContext = nullptr;
+	InputMappingContext_MoveCharacter = nullptr;
+	InputMappingContext_SpinWheel = nullptr;
 
 	InputAction_Move = nullptr;
 	InputAction_SelectDirection = nullptr;
+	InputMappingContext_SpinWheel = nullptr;
 
 	OwningCharacter = nullptr;
 	DebugTextColor = FColor::Red;
 	bCanMove = true;
 	bLerpActive = false;
+	bSpunWheel = false;
+	AmountOfMoves = 0;
 	bHasDiagonalAbility = true;
 	GameModeRef = nullptr;
 }
@@ -65,6 +69,30 @@ void APolarPlayerController::SetLerpActive(bool bNewLerpActive)
 	bLerpActive = bNewLerpActive;
 }
 
+// Getter function to access bSpunWheel
+bool APolarPlayerController::GetSpunWheel()
+{
+	return bSpunWheel;
+}
+
+// Setter function to set bSpunWheel
+void APolarPlayerController::SetSpunWheel(bool bNewSpunWheel)
+{
+	bSpunWheel = bNewSpunWheel;
+}
+
+// Getter function to access bSpunWheel
+int32 APolarPlayerController::GetAmountOfMoves()
+{
+	return AmountOfMoves;
+}
+
+// Setter function to set bSpunWheel
+void APolarPlayerController::SetAmountOfMoves(int32 NewAmountOfMoves)
+{
+	AmountOfMoves = NewAmountOfMoves;
+}
+
 // Getter function to access bNewHasAbility
 bool APolarPlayerController::GetHasDiagonalAbility()
 {
@@ -75,6 +103,44 @@ bool APolarPlayerController::GetHasDiagonalAbility()
 void APolarPlayerController::SetHasDiagonalAbility(bool bNewHasAbility)
 {
 	bHasDiagonalAbility = bNewHasAbility;
+}
+
+// Switch to the input mapping context that allows the player to move across the board
+void APolarPlayerController::SwitchToMoveMapping()
+{
+	UEnhancedInputLocalPlayerSubsystem* LocalSubsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(this->GetLocalPlayer());
+	if (LocalSubsystem)
+	{
+		LocalSubsystem->ClearAllMappings();
+		LocalSubsystem->AddMappingContext(InputMappingContext_MoveCharacter, 0);
+	}
+
+	GEngine->AddOnScreenDebugMessage(-1, 5.0f, DebugTextColor, TEXT("Switching to MOVE context"));
+}
+
+// Switch to the input mapping context that allows the player to spin a wheel
+void APolarPlayerController::SwitchToSpinMapping()
+{
+	UEnhancedInputLocalPlayerSubsystem* LocalSubsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(this->GetLocalPlayer());
+	if (LocalSubsystem)
+	{
+		LocalSubsystem->ClearAllMappings();
+		LocalSubsystem->AddMappingContext(InputMappingContext_SpinWheel, 0);
+	}
+
+	GEngine->AddOnScreenDebugMessage(-1, 5.0f, DebugTextColor, TEXT("Switching to SPIN context"));
+}
+
+// Clear all mappings to prevent non-current players from triggering input events
+void APolarPlayerController::ResetMappings()
+{
+	UEnhancedInputLocalPlayerSubsystem* LocalSubsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(this->GetLocalPlayer());
+	if (LocalSubsystem)
+	{
+		LocalSubsystem->ClearAllMappings();
+	}
+
+	GEngine->AddOnScreenDebugMessage(-1, 5.0f, DebugTextColor, TEXT("NO MORE INPUTS"));
 }
 
 // Called when the game starts
@@ -93,20 +159,18 @@ void APolarPlayerController::SetupInputComponent()
 {
 	Super::SetupInputComponent();
 
-	// Add mapping context to controller
-	UEnhancedInputLocalPlayerSubsystem* LocalSubsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(this->GetLocalPlayer());
-	if (LocalSubsystem)
-	{
-		LocalSubsystem->ClearAllMappings();
-		LocalSubsystem->AddMappingContext(InputMappingContext, 0);
-	}
+	ResetMappings();
 
 	// Bind actions to input system
 	if (UEnhancedInputComponent* EnhancedInput = Cast<UEnhancedInputComponent>(InputComponent))
 	{
+		// MOVE CHARACTER
 		EnhancedInput->BindAction(InputAction_Move, ETriggerEvent::Triggered, this, &APolarPlayerController::CallMove);
 		EnhancedInput->BindAction(InputAction_SelectDirection, ETriggerEvent::Triggered, this, &APolarPlayerController::CallSelectDirection);
 		EnhancedInput->BindAction(InputAction_SelectDirection, ETriggerEvent::Completed, this, &APolarPlayerController::StopShowingDirection);
+
+		// SPIN WHEEL
+		EnhancedInput->BindAction(InputAction_StopWheel, ETriggerEvent::Triggered, this, &APolarPlayerController::CallStopWheel);
 	}
 }
 
@@ -151,6 +215,13 @@ void APolarPlayerController::CallSelectDirection(const FInputActionValue& Value)
 
 		OwningCharacter->GetDirectionalArrows()->ShowDesiredDirection(Direction);
 	}
+}
+
+// Stop spinning the wheel the player has selected to spin
+void APolarPlayerController::CallStopWheel()
+{
+	GameModeRef->StopSpinningWheel();
+	bSpunWheel = true;
 }
 
 // Stop selecting a direction

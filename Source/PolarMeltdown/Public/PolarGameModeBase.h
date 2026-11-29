@@ -7,6 +7,7 @@
 #include "PolarGameModeBase.generated.h"
 
 class ATile;
+class AWheel; 
 class APolarCharacter; 
 class APolarPlayerController; 
 
@@ -35,7 +36,10 @@ public:
 	// Calls BeginPlay() on actors
 	virtual void StartPlay() override;
 
-	// Events and function for gameplay
+	// Getter function to access ActiveWheel
+	AWheel* GetActiveWheel();
+
+	// Events and functions for gameplay
 	UFUNCTION(BlueprintImplementableEvent)
 	void CreatePlayerTwo(); 
 
@@ -48,12 +52,18 @@ public:
 	UFUNCTION(BlueprintImplementableEvent)
 	void MovePlayer();
 
+	UFUNCTION(BlueprintImplementableEvent)
+	void StartSpinningWheel();
+
+	UFUNCTION(BlueprintImplementableEvent)
+	void StopSpinningWheel();
+
 	ATile* TileTrace(FVector TraceStart, FVector TraceEnd);
 
 protected:
 
 private:
-	// Components, functions, data structures, and variables for gameplay
+	// Components, functions, data structures, and variables for grid and movement
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
 	TSubclassOf<ATile> TileClass;
 
@@ -89,7 +99,23 @@ private:
 
 	ATile* TileToRemove;
 
-	// Player controller references
+	// Components and variables for spinning move and ability wheels
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
+	TSubclassOf<AWheel> MoveWheelClass;
+
+	UPROPERTY(BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
+	AWheel* ActiveWheel;
+
+	void InitializeMoveWheel();
+
+	UFUNCTION(BlueprintCallable)
+	void FinishWheelSpin();
+
+	void AssignMoves(float SpinAmount);
+
+	AWheel* MoveWheel;
+
+	// Components, functions, data structures, and variables for players
 	UPROPERTY(BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
 	APolarPlayerController* PlayerOne;
 		
@@ -102,9 +128,15 @@ private:
 	UPROPERTY(BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
 	APolarPlayerController* PlayerFour;
 
+	void SwapToNextPlayer();
+
+	TArray<APolarPlayerController*> TurnOrder;
+
 	APolarPlayerController* CurrentPlayer;
 
 	APolarCharacter* CurrentCharacter; 
+
+	int32 CurrentPlayerIndex;
 
 	// Helper functions
 	void PrintOutGridCoordinates();

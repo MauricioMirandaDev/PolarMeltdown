@@ -40,10 +40,27 @@ public:
 
 	void SetLerpActive(bool bNewLerpActive);
 
+	// Getter and setter functions to access bSpunWheel
+	bool GetSpunWheel();
+
+	void SetSpunWheel(bool bNewSpunWheel);
+
+	// Getter and setter functions to access AmountOfMoves
+	int32 GetAmountOfMoves();
+
+	void SetAmountOfMoves(int32 NewAmountOfMoves);
+
 	// Getter and setter functions to access bHasDiagonalAbility
 	bool GetHasDiagonalAbility();
 
 	void SetHasDiagonalAbility(bool bNewHasAbility);
+
+	// Functions for switching input mapping contexts
+	void SwitchToMoveMapping();
+
+	void SwitchToSpinMapping();
+
+	void ResetMappings();
 
 protected:
 	// Called to bind functionality to input
@@ -52,7 +69,10 @@ protected:
 private:
 	// Components, functions, and variables for enhanced input system 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Enhanced Input System", meta = (AllowPrivateAccess = "true"))
-	class UInputMappingContext* InputMappingContext;
+	class UInputMappingContext* InputMappingContext_MoveCharacter;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Enhanced Input System", meta = (AllowPrivateAccess = "true"))
+	class UInputMappingContext* InputMappingContext_SpinWheel;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Enhanced Input System", meta = (AllowPrivateAccess = "true"))
 	UInputAction* InputAction_Move;
@@ -60,9 +80,14 @@ private:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Enhanced Input System", meta = (AllowPrivateAccess = "true"))
 	UInputAction* InputAction_SelectDirection;
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Enhanced Input System", meta = (AllowPrivateAccess = "true"))
+	UInputAction* InputAction_StopWheel;
+
 	void CallMove();
 
 	void CallSelectDirection(const FInputActionValue& Value);
+
+	void CallStopWheel();
 
 	void StopShowingDirection();
 
@@ -74,6 +99,12 @@ private:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Gameplay", meta = (AllowPrivateAccess = "true"))
 	bool bLerpActive;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Gameplay", meta = (AllowPrivateAccess = "true"))
+	bool bSpunWheel;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Gameplay", meta = (AllowPrivateAccess = "true"))
+	int32 AmountOfMoves;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Gameplay", meta = (AllowPrivateAccess = "true"))
 	bool bHasDiagonalAbility;

@@ -5,6 +5,7 @@
 #include "Kismet/KismetSystemLibrary.h"
 #include "PolarMeltdown/Public/Actors/DirectionalArrows.h"
 #include "PolarMeltdown/Public/Actors/Tile.h"
+#include "PolarMeltdown/Public/Actors/Wheel.h"
 #include "PolarMeltdown/Public/Characters/PolarCharacter.h"
 #include "PolarMeltdown/Public/Controllers/PolarPlayerController.h"
 
@@ -21,6 +22,7 @@ APolarGameModeBase::APolarGameModeBase()
 	PlayerFour = nullptr;
 	CurrentPlayer = nullptr;
 	CurrentCharacter = nullptr;
+	CurrentPlayerIndex = 0;
 }
 
 // Call BeginPlay() on actors
@@ -34,9 +36,15 @@ void APolarGameModeBase::StartPlay()
 	if (SelectedMap)
 	{
 		InitializeGrid();
+		InitializeMoveWheel();
 
-		CurrentPlayer = PlayerOne;
-		CurrentCharacter = CurrentPlayer->GetOwningCharacter();
+		TurnOrder.Add(PlayerOne);
+		TurnOrder.Add(PlayerTwo);
+		TurnOrder.Add(PlayerThree);
+		//TurnOrder.Add(PlayerFour);
+
+		CurrentPlayerIndex = TurnOrder.Num();
+		SwapToNextPlayer();
 
 		StartPlayerTurn();
 	}
@@ -132,14 +140,14 @@ void APolarGameModeBase::InitializeGrid()
 						NewTile = GetWorld()->SpawnActor<ATile>(TileClass, SpawnLocation, SpawnRotation, SpawnParameters);
 						NewTile->SetTileCoordinates(x, y);
 
-						CreatePlayerFour();
+						/*CreatePlayerFour();
 						
 						if (PlayerFour)
 						{
 							PlayerFour->SetDebugTextColor(FColor::Yellow);
 							InitializePlayer(PlayerFour, NewTile->GetActorLocation() + FVector(0.0f, 0.0f, 100.0f), FRotator(0.0f, 90.0f, 0.0f));
 							NewTile->SetIsOccupied(true);
-						}
+						}*/
 
 						NewRow.GridRows.Add(NewTile);
 						break;
@@ -286,15 +294,44 @@ void APolarGameModeBase::StartPlayerTurn()
 		IterateThroughTileNeighbors(TileToRemove->GetTileCoordinates().XCoordinate, TileToRemove->GetTileCoordinates().YCoordinate);
 
 		if (!CurrentPlayer->GetCanMove())
+		{
 			EndPlayerTurn();
+		}
+		else if (!CurrentPlayer->GetSpunWheel())
+		{
+			CurrentPlayer->SwitchToSpinMapping();
+
+			CurrentCharacter->GetDirectionalArrows()->SetAllArrowsVisible(false);
+
+			ActiveWheel->SetActorLocation(CurrentCharacter->GetActorLocation() + FVector(0.0f, 0.0f, 175.0f));
+			ActiveWheel->SetActorHiddenInGame(false);
+			StartSpinningWheel();
+		}
 	}
 }
 
 // End a player's turn based on what conditions
 void APolarGameModeBase::EndPlayerTurn()
 {
-	if (GEngine)
-		GEngine->AddOnScreenDebugMessage(-1, 5.0f, CurrentPlayer->DebugTextColor, TEXT("CANNOT MOVE"));
+	if (!CurrentPlayer->GetCanMove())
+	{
+		if (GEngine)
+			GEngine->AddOnScreenDebugMessage(-1, 5.0f, CurrentPlayer->DebugTextColor, TEXT("CANNOT MOVE"));
+
+		CurrentPlayer->ResetMappings();
+		TurnOrder.Remove(CurrentPlayer);
+		CurrentPlayerIndex--;
+		SwapToNextPlayer();
+	}
+	else
+	{
+		if (GEngine)
+			GEngine->AddOnScreenDebugMessage(-1, 5.0f, CurrentPlayer->DebugTextColor, TEXT("OUT OF MOVES"));
+
+		CurrentPlayer->ResetMappings();
+		CurrentPlayer->SetSpunWheel(false);
+		SwapToNextPlayer();
+	}
 }
 
 // Prepare variables before linear interpolation
@@ -321,6 +358,7 @@ void APolarGameModeBase::LerpCharacterLocation(float Alpha)
 void APolarGameModeBase::FinishPlayerMove()
 {
 	CurrentPlayer->SetLerpActive(false);
+	CurrentPlayer->SetAmountOfMoves(CurrentPlayer->GetAmountOfMoves() - 1);
 
 	CurrentCharacter->SetStartLocation(CurrentCharacter->GetActorLocation());
 	CurrentCharacter->SetEndLocation(CurrentCharacter->GetActorLocation());
@@ -335,6 +373,67 @@ void APolarGameModeBase::FinishPlayerMove()
 		if (NextTile)
 			NextTile->SetIsOccupied(true);
 	}
+
+	if (CurrentPlayer->GetAmountOfMoves() == 0)
+		EndPlayerTurn();
+	else
+		StartPlayerTurn();
+}
+
+// Create the wheel players will spin to earn moves
+void APolarGameModeBase::InitializeMoveWheel()
+{
+	if (MoveWheelClass)
+	{
+		MoveWheel = GetWorld()->SpawnActor<AWheel>(MoveWheelClass, FVector::ZeroVector, FRotator::ZeroRotator);
+
+		ActiveWheel = MoveWheel;
+		ActiveWheel->SetActorHiddenInGame(true);
+	}
+}
+
+// Proceed to the next gameplay steps once the player has finished spinning the wheel
+void APolarGameModeBase::FinishWheelSpin()
+{
+	ActiveWheel->SetActorHiddenInGame(true);
+	CurrentPlayer->SwitchToMoveMapping();
+
+	AssignMoves(ActiveWheel->GetSpinAmount());
+	
+	IterateThroughTileNeighbors(TileToRemove->GetTileCoordinates().XCoordinate, TileToRemove->GetTileCoordinates().YCoordinate);
+
+	if (!CurrentPlayer->GetCanMove())
+		EndPlayerTurn();
+}
+
+// Assign a number of moves to the player who finished spinning the move wheel
+void APolarGameModeBase::AssignMoves(float SpinAmount)
+{
+	if (SpinAmount > 0 && SpinAmount <= 60)
+		CurrentPlayer->SetAmountOfMoves(1);
+	else if (SpinAmount > 60 && SpinAmount <= 120)
+		CurrentPlayer->SetAmountOfMoves(2);
+	else if (SpinAmount > 120 && SpinAmount <= 180)
+		CurrentPlayer->SetAmountOfMoves(3);
+	else if (SpinAmount > 180 && SpinAmount <= 240)
+		CurrentPlayer->SetAmountOfMoves(4);
+	else if (SpinAmount > 240 && SpinAmount <= 300)
+		CurrentPlayer->SetAmountOfMoves(5);
+	else if (SpinAmount > 300 && SpinAmount <= 359)
+		CurrentPlayer->SetAmountOfMoves(6);
+	else if (SpinAmount == 360 || SpinAmount == 0)
+		CurrentPlayer->SetAmountOfMoves(1);
+}
+
+// Switch to the next player to begin their turn
+void APolarGameModeBase::SwapToNextPlayer()
+{
+	CurrentPlayerIndex++;
+	if (CurrentPlayerIndex > TurnOrder.Num() - 1)
+		CurrentPlayerIndex = 0;
+
+	CurrentPlayer = TurnOrder[CurrentPlayerIndex];
+	CurrentCharacter = CurrentPlayer->GetOwningCharacter();
 
 	StartPlayerTurn();
 }
