@@ -40,7 +40,7 @@ void APolarGameModeBase::StartPlay()
 
 		TurnOrder.Add(PlayerOne);
 		TurnOrder.Add(PlayerTwo);
-		TurnOrder.Add(PlayerThree);
+		//TurnOrder.Add(PlayerThree);
 		//TurnOrder.Add(PlayerFour);
 
 		CurrentPlayerIndex = TurnOrder.Num();
@@ -125,14 +125,14 @@ void APolarGameModeBase::InitializeGrid()
 						NewTile = GetWorld()->SpawnActor<ATile>(TileClass, SpawnLocation, SpawnRotation, SpawnParameters);
 						NewTile->SetTileCoordinates(x, y);
 
-						CreatePlayerThree();
+						/*CreatePlayerThree();
 
 						if (PlayerThree)
 						{
 							PlayerThree->SetDebugTextColor(FColor::Green);
 							InitializePlayer(PlayerThree, NewTile->GetActorLocation() + FVector(0.0f, 0.0f, 100.0f), FRotator(0.0f, 90.0f, 0.0f));
 							NewTile->SetIsOccupied(true);
-						}
+						}*/
 
 						NewRow.GridRows.Add(NewTile);
 						break;
@@ -287,26 +287,35 @@ void APolarGameModeBase::IterateThroughTileNeighbors(int32 XCoord, int32 YCoord)
 // Allows a player to begin their turn
 void APolarGameModeBase::StartPlayerTurn()
 {
-	TileToRemove = TileTrace(CurrentCharacter->GetActorLocation(), CurrentCharacter->GetActorLocation() - FVector(0.0f, 0.0f, 500.0f));
-
-	if (TileToRemove)
+	if (TurnOrder.Num() == 1)
 	{
-		IterateThroughTileNeighbors(TileToRemove->GetTileCoordinates().XCoordinate, TileToRemove->GetTileCoordinates().YCoordinate);
+		CurrentPlayer->ResetMappings();
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, CurrentPlayer->DebugTextColor, TEXT("CONGRATULATIONS! YOU WIN!"));
+	}
+	else
+	{
+		TileToRemove = TileTrace(CurrentCharacter->GetActorLocation(), CurrentCharacter->GetActorLocation() - FVector(0.0f, 0.0f, 500.0f));
 
-		if (!CurrentPlayer->GetCanMove())
+		if (TileToRemove)
 		{
-			EndPlayerTurn();
-		}
-		else if (!CurrentPlayer->GetSpunWheel())
-		{
-			CurrentPlayer->SwitchToSpinMapping();
+			IterateThroughTileNeighbors(TileToRemove->GetTileCoordinates().XCoordinate, TileToRemove->GetTileCoordinates().YCoordinate);
 
-			CurrentCharacter->GetDirectionalArrows()->SetAllArrowsVisible(false);
+			if (!CurrentPlayer->GetCanMove())
+			{
+				EndPlayerTurn();
+			}
+			else if (!CurrentPlayer->GetSpunWheel())
+			{
+				CurrentPlayer->SwitchToSpinMapping();
 
-			ActiveWheel->SetActorLocation(CurrentCharacter->GetActorLocation() + FVector(0.0f, 0.0f, 175.0f));
-			ActiveWheel->SetActorHiddenInGame(false);
-			StartSpinningWheel();
+				CurrentCharacter->GetDirectionalArrows()->SetAllArrowsVisible(false);
+
+				ActiveWheel->SetActorLocation(CurrentCharacter->GetActorLocation() + FVector(0.0f, 0.0f, 175.0f));
+				ActiveWheel->SetActorHiddenInGame(false);
+				StartSpinningWheel();
+			}
 		}
+
 	}
 }
 
